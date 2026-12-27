@@ -1,3 +1,9 @@
+# T8L Wi-Fi Simulator — экспериментальный форк ExpressLRS
+
+[Описание изменений, сборка и ограничения](T8L-WIFI.md)
+
+---
+
 ![Banner](https://github.com/ExpressLRS/ExpressLRS-Hardware/blob/master/img/banner.png?raw=true)
 
 <center>
