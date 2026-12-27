@@ -1,3 +1,5 @@
+[English](README.md) | Русский
+
 # Wi-Fi Joystick для RadioMaster T8L
 
 Экспериментальный форк [ExpressLRS](https://github.com/ExpressLRS/ExpressLRS) для использования RadioMaster T8L с симулятором по Wi-Fi. Точка отсчёта — коммит `ae3e588bd24490777c651413b37b9572468883c5`.

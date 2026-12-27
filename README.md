@@ -1,72 +1,50 @@
-# T8L Wi-Fi Simulator — экспериментальный форк ExpressLRS
+# T8L Wi-Fi Simulator
 
-[Описание изменений, сборка и ограничения](T8L-WIFI.md)
+English | [Русский](README.ru.md)
 
----
+An experimental [ExpressLRS](https://github.com/ExpressLRS/ExpressLRS) fork that lets a RadioMaster T8L connect to a simulator over Wi-Fi. Based on upstream commit `ae3e588bd24490777c651413b37b9572468883c5`.
 
-![Banner](https://github.com/ExpressLRS/ExpressLRS-Hardware/blob/master/img/banner.png?raw=true)
+## Changes
 
-<center>
+- Enables the Wi-Fi Joystick service and the `/udpcontrol` HTTP endpoint for ESP8266/ESP8285 transmitters.
+- Enables `T8L_SIM_WIFI_AUTOSTART` in the `Unified_ESP8285_2400_TX_via_WIFI` build. Wi-Fi mode starts approximately five seconds after power-on. This flag applies to the whole unified build, not exclusively to T8L.
+- Setting `wifi_auto_on_interval = -1` disables autostart in the code, but this route back to radio mode has not been tested on hardware.
+- FeelFPV discovery was verified using UDP broadcast. The `_elrs._udp` mDNS service is not registered on ESP8266.
 
-[![Release](https://img.shields.io/github/v/release/ExpressLRS/ExpressLRS?style=flat-square)](https://github.com/ExpressLRS/ExpressLRS/releases)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/ExpressLRS/ExpressLRS/build.yml?logo=github&style=flat-square)](https://github.com/ExpressLRS/ExpressLRS/actions)
-[![License](https://img.shields.io/github/license/ExpressLRS/ExpressLRS?style=flat-square)](https://github.com/ExpressLRS/ExpressLRS/blob/master/LICENSE)
-[![Stars](https://img.shields.io/github/stars/ExpressLRS/ExpressLRS?style=flat-square)](https://github.com/ExpressLRS/ExpressLRS/stargazers)
-[![Chat](https://img.shields.io/discord/596350022191415318?color=%235865F2&logo=discord&logoColor=%23FFFFFF&style=flat-square)](https://discord.gg/expresslrs)
+This is not an official ExpressLRS or RadioMaster release. **Normal radio communication with a receiver is unavailable while Wi-Fi mode is active.** The experimental firmware may affect receiver compatibility. Backup restoration and the route back to radio mode have not been tested. Establish and verify a recovery method before using it on another device.
 
-</center>
+## Build
 
-**ExpressLRS** is developed and maintained by **ExpressLRS LLC** and its passionate open source community, working together to advance reliable, high-performance radio control technology.
+PlatformIO Core and the ExpressLRS build dependencies are required. On Linux:
 
-## Support ExpressLRS
-You can support ExpressLRS by contributing code, testing new features, sharing your ideas, or helping others get started. We are exceptionally grateful for those who donate their time to our passion.
+```bash
+cd src
+ELRS_UNIFIED_CONFIG=radiomaster.tx_2400.t8l pio run -e Unified_ESP8285_2400_TX_via_WIFI
+```
 
-If you don't have time to lend a hand in that way but still want to have an impact, consider donating. Donations are used for infrastructure costs and to buy test equipment needed to further the project and make it securely accessible. ExpressLRS accepts donations through Open Collective, which provides recognition of donors and transparency on how that support is utilized.
+A Linux build from this repository succeeded using 47,804 of 81,920 bytes of RAM and 485,468 of 991,216 bytes of flash. The resulting image contains the RadioMaster T8L configuration, but this particular rebuild has not been tested on the device.
 
-[![Open Collective backers](https://img.shields.io/opencollective/backers/expresslrs?label=Open%20Collective%20backers&style=flat-square)](https://opencollective.com/expresslrs)
+Building does not flash the device. Use only with compatible hardware. Personal network settings and backups are not included in this repository; check your own images and configuration files for private data before publishing them.
 
-We appreciate all forms of contribution and hope you will join us on Discord!
+## Simulator setup
 
-## Website
-For general information on the project please refer to our guides on the [website](https://www.expresslrs.org/), and our [FAQ](https://www.expresslrs.org/faq/)
+Configure ELRS to connect to your home Wi-Fi, power on the radio normally, and connect your phone to the same network. In FeelFPV, select Controller and Mode 2. The tested device used these settings:
 
-## About
+| Control | Axis | Inverted |
+|---|---:|---|
+| Roll | 1 | Yes |
+| Pitch | 2 | Yes |
+| Yaw | 4 | No |
+| Throttle | 3 | Yes |
 
-ExpressLRS is an open source Radio Link for Radio Control applications. Designed to be the best FPV Racing link, it is based on the fantastic Semtech **SX127x**/**SX1280** LoRa hardware combined with an Espressif or STM32 Processor. Using LoRa modulation as well as reduced packet size it achieves best in class range and latency. It achieves this using a highly optimized over-the-air packet structure, giving simultaneous range and latency advantages. It supports both 900 MHz and 2.4 GHz links, each with their own benefits. 900 MHz supports a maximum of 200 Hz packet rate, with higher penetration. 2.4 GHz supports a blistering fast 1000 Hz on [EdgeTX](http://edgetx.org/). With hundreds of different hardware targets from a wide range of hardware manufacturers, the choice of hardware is constantly growing, with different hardware suited to different requirements.
+Assignments depend on the radio configuration and app. Check every axis and direction before use. Running two FeelFPV variants simultaneously may cause a conflict on UDP port 11000.
 
-## Configurator
-To configure your ExpressLRS hardware, the ExpressLRS Configurator can be used, which is found here:
+## Verification and limitations
 
-https://github.com/ExpressLRS/ExpressLRS-Configurator/releases/
+On one T8L, after a full power cycle with USB disconnected, the module joined the home network and FeelFPV detected the radio. Each of the four axes was checked in one direction. A separate network test received 2,664 UDP frames over eight seconds. Latency, long-term stability, power consumption, all endpoints, and real receiver operation were not fully tested.
 
-## Community
-We have both a [Discord Server](https://discord.gg/expresslrs) and [Facebook Group](https://www.facebook.com/groups/636441730280366), which have great support for new users and constant ongoing development discussion
+The tested radio's main controller was updated from v1.7 to the official v1.8 after communication problems with experimental ELRS firmware. This is an observation on one device, not an established minimum version requirement.
 
-## Features
+## License and upstream
 
-ExpressLRS has the following features:
-
-- Up to 1000 Hz Packet Rate
-- Telemetry (Betaflight Lua Compatibility)
-- Wifi Updates
-- Bluetooth or WiFi Sim Joystick
-- Oled & TFT Displays
-- 2.4 GHz, 900 MHz, and Dual-Band RC Link
-- SMD Antenna - allows for easier installation into micros
-- Supported receiver protocols: CRSF, SBUS, SUMD, HoTT Telemetry, Scorpion Telemetry, MAVLink, and PWM
-- VTX and VRX Frequency adjustments from the Lua, including SmartAudio and Tramp support
-- Bind Phrases - no need for button binding
-
-with many more features on the way!
-
-## Supported Hardware
-
-ExpressLRS currently supports hardware from a wide range of manufacturers. In principle, the targets listed in the [ExpressLRS Configurator](https://github.com/ExpressLRS/ExpressLRS-Configurator/releases/) are tested and supported hardware.
-
-See [Hardware Selection](https://www.expresslrs.org/hardware/hardware-selection/) for guidance. We do not manufacture any of our hardware, so we can only provide limited support for faulty hardware.
-
-## Developers
-
-If you are a developer and would like to contribute to the project, feel free to join the [discord](https://discord.gg/expresslrs) and chat about bugs and issues. You can also look for issues at the [GitHub Issue Tracker](https://github.com/ExpressLRS/ExpressLRS/issues). The best thing to do is to submit a Pull Request to the GitHub Repository.
-
-![](https://github.com/ExpressLRS/ExpressLRS-Hardware/blob/master/img/community.png?raw=true)
+ExpressLRS and the changes in this fork are distributed under the GNU GPL v3. See [LICENSE](LICENSE). Trademarks belong to their respective owners. The original upstream project description is preserved in [README.upstream.md](README.upstream.md).
