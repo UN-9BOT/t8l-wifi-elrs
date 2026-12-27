@@ -1006,7 +1006,7 @@ static void WebUploadResponseHandler(AsyncWebServerRequest *request) {
 static void WebUploadDataHandler(AsyncWebServerRequest *request, const String& filename, size_t index, uint8_t *data, size_t len, bool final) {
   force_update = force_update || request->hasArg("force");
   if (index == 0) {
-    #if defined(TARGET_TX) && defined(PLATFORM_ESP32)
+    #if defined(TARGET_TX) && (defined(PLATFORM_ESP32) || defined(PLATFORM_ESP8266))
       WifiJoystick::StopJoystickService();
     #endif
     stopRadioForWifi();
@@ -1076,7 +1076,7 @@ static void WebUploadForceUpdateHandler(AsyncWebServerRequest *request) {
   }
 }
 
-#if defined(TARGET_TX) && defined(PLATFORM_ESP32)
+#if defined(TARGET_TX) && (defined(PLATFORM_ESP32) || defined(PLATFORM_ESP8266))
 static void WebUdpControl(AsyncWebServerRequest *request)
 {
   const String &action = request->arg("action");
@@ -1378,7 +1378,7 @@ static void startServices()
   #if defined(TARGET_RX)
     server.on("/gps", HTTP_GET, GetGpsStatus);
   #endif
-  #if defined(TARGET_TX) && defined(PLATFORM_ESP32)
+  #if defined(TARGET_TX) && (defined(PLATFORM_ESP32) || defined(PLATFORM_ESP8266))
     server.on("/udpcontrol", HTTP_POST, WebUdpControl);
   #endif
 
@@ -1415,7 +1415,7 @@ static void startServices()
 
   startMDNS();
 
-  #if defined(TARGET_TX) && defined(PLATFORM_ESP32)
+  #if defined(TARGET_TX) && (defined(PLATFORM_ESP32) || defined(PLATFORM_ESP8266))
     WifiJoystick::StartJoystickService();
   #endif
 
@@ -1528,16 +1528,25 @@ static void HandleWebUpdate()
       }
     #endif
 
-    #if defined(TARGET_TX) && defined(PLATFORM_ESP32)
+    #if defined(TARGET_TX) && (defined(PLATFORM_ESP32) || defined(PLATFORM_ESP8266))
       WifiJoystick::Loop(now);
     #endif
   }
 }
 
+#if defined(T8L_SIM_WIFI_AUTOSTART) && defined(TARGET_TX) && defined(PLATFORM_ESP8266)
+static bool simulatorAutostartPending = true;
+#endif
+
 static int start()
 {
   ipAddress.fromString(wifi_ap_address);
+#if defined(T8L_SIM_WIFI_AUTOSTART) && defined(TARGET_TX) && defined(PLATFORM_ESP8266)
+  // Keep the existing disabled setting as an escape to normal RF operation.
+  return firmwareOptions.wifi_auto_on_interval == -1 ? DURATION_NEVER : 5000;
+#else
   return firmwareOptions.wifi_auto_on_interval;
+#endif
 }
 
 static int event()
@@ -1574,6 +1583,18 @@ static int timeout()
     // No need to run balls-to-the-wall
     return 2;
   }
+
+#if defined(T8L_SIM_WIFI_AUTOSTART) && defined(TARGET_TX) && defined(PLATFORM_ESP8266)
+  if (simulatorAutostartPending)
+  {
+    simulatorAutostartPending = false;
+    if (firmwareOptions.wifi_auto_on_interval != -1 && connectionState < wifiUpdate)
+    {
+      setWifiUpdateMode();
+      return DURATION_IMMEDIATELY;
+    }
+  }
+#endif
 
   #if defined(TARGET_TX)
   // if webupdate was requested before or .wifi_auto_on_interval has elapsed but uart is not detected

@@ -2,13 +2,17 @@
 
 #include "wifiJoystick.h"
 
-#if defined(TARGET_TX) && defined(PLATFORM_ESP32)
+#if defined(TARGET_TX) && (defined(PLATFORM_ESP32) || defined(PLATFORM_ESP8266))
 
 #include "handset.h"
 #include "crsf_protocol.h"
 #include "hwTimer.h"
 #include "options.h"
+#if defined(PLATFORM_ESP8266)
+#include <ESP8266WiFi.h>
+#else
 #include <WiFi.h>
+#endif
 #include <WiFiUdp.h>
 
 #if defined(RADIO_SX127X)
